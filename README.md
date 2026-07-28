@@ -103,3 +103,28 @@ reference: https://docs.nestjs.com/openapi/introduction
   create(@Body() createTodoDto: CreateTodoDto) {
   return this.todoService.create(createTodoDto);
   }
+
+## Setup global validation
+
+Reference: https://docs.nestjs.com/pipes#class-validator
+
+If the user calls post with empty object, the api will throw an error (mostly global database error). The database will mostly crash or accept junk data. To prevent this we use global validators
+
+1. npm i --save class-validator class-transformer
+
+2. Add this line to enforce secure data validation across all routes in main.ts
+   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+
+   - ensures that any extra, unmapped form data fields are automatically stripped away
+   - string parameters (like IDs) are automatically converted into numbers.
+
+3. since it deals with data from users, the validation logic goes in to DTO
+   export default class CreateTodoDto {
+   @ApiProperty({
+   description: 'Detailed text describing task',
+   example: 'Meditate for 10 minutes',
+   })
+   @IsString()
+   @IsNotEmpty({ message: 'Task description cannot be left empty' })
+   description!: string;
+   }

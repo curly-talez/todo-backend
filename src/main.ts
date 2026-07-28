@@ -1,3 +1,4 @@
+import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
@@ -13,6 +14,8 @@ async function bootstrap() {
     .addTag('Todo')
     .build();
   const documentFactory = () => SwaggerModule.createDocument(app, config);
+
+  app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   SwaggerModule.setup('api', app, documentFactory);
 
   await app.listen(process.env.PORT ?? 3000);
