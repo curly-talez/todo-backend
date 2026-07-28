@@ -1,98 +1,105 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+## Steps
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+1. Created an app using -
+   nest new todo-backend
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+2. Add typeorm -
+   npm install --save @nestjs/typeorm typeorm
 
-## Description
+3. Add sqllite
+   npm i sqlite3
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+4. Configure typeorm and sqlite in app Module
 
-## Project setup
+   TypeOrmModule.forRoot({
+   type: 'sqlite',
+   database: 'homeDB.db',
+   autoLoadEntities: true,
+   synchronize: true,
+   }),
 
-```bash
-$ npm install
-```
+## Start coding
 
-## Compile and run the project
+5. Create a resource module for todo
+   - nest g resource todo
+   - Configure typeorm inside todo module - imports: [TypeOrmModule.forFeature([TodoEntity])],
 
-```bash
-# development
-$ npm run start
+6. Update the TodoDto
 
-# watch mode
-$ npm run start:dev
+7. Update TodoEntity
 
-# production mode
-$ npm run start:prod
-```
+8. Update create method in todoService
 
-## Run tests
+- Inject todoEntitiy repository in to the service in constructor -
+  @InjectRepository(TodoEntity)
+  private readonly todoRepository:Repository<TodoEntity>,
+- convert incoming DTO in to real Entity class instance using create()
+- Save it in the SQLite database using save()
+- return the row saved
 
-```bash
-# unit tests
-$ npm run test
+8. Add error handling for the service method using try catch
 
-# e2e tests
-$ npm run test:e2e
+- log nest js error separately
+- log catch error separately
+  catch (error) {
+  // handling nestjs exception
+  if (error instanceof HttpException) {
+  throw error;
+  }
+  console.error('Database error during update: ', error);
+  throw new InternalServerErrorException(
+  'Encountered database error while updating task. Please try again!',
+  );
+  }
 
-# test coverage
-$ npm run test:cov
-```
+## Set up swagger
 
-## Deployment
+reference: https://docs.nestjs.com/openapi/introduction
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+1. npm install --save @nestjs/swagger
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+2. Import in main.ts - import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
+3. Add the bellow config in main.ts
+   const config = new DocumentBuilder()
+   .setTitle('My TODO App')
+   .setDescription('The TODO API description')
+   .setVersion('1.0')
+   .addTag('Todo')
+   .build();
+   const documentFactory = () => SwaggerModule.createDocument(app, config);
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+4. customise each of the apis in controller
 
-## Resources
+- import in controller - import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 
-Check out a few resources that may come in handy when working with NestJS:
+* Api tags
+  @ApiTags('Todo Operations') // 👈 This groups everything under a beautiful heading
+  @Controller('todo')
+  export class TodoController {}
+* Api property
+  - add reallife place holder data in swagger to try out
+  - This is added inside dto
+  - example
+    export class CreateTodoDto {
+    @ApiProperty({
+    description: 'The title or task description for the to-do item',
+    example: 'Prepare for backend engineering interview', // 👈 This shows up in Swagger
+    })
+    title!: string;
+    }
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+* Api operation
+  - gives summary of the the backend api
+  - @ApiOperaton({ summary: 'create new task'})
+* Api response
+  - gives individual summary of the api response
+  - @ApiResponse({ status: 201, description: 'New task is created successfully'})
 
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+  @Post()
+  @ApiOperation({ summary: 'Create a new to-do task' }) // 👈 Tiny summary description
+  @ApiResponse({ status: 201, description: 'The task has been successfully created.' })
+  @ApiResponse({ status: 500, description: 'Internal database error.' })
+  create(@Body() createTodoDto: CreateTodoDto) {
+  return this.todoService.create(createTodoDto);
+  }
