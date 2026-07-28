@@ -7,7 +7,7 @@ import { TodoModule } from './todo/todo.module';
 @Module({
   imports: [
     TypeOrmModule.forRoot({
-      type: 'sqlite',
+      type: 'better-sqlite3',
       database: 'homeDB.db',
       autoLoadEntities: true,
       synchronize: true,
