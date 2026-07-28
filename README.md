@@ -128,3 +128,7 @@ If the user calls post with empty object, the api will throw an error (mostly gl
    @IsNotEmpty({ message: 'Task description cannot be left empty' })
    description!: string;
    }
+
+## Enable CORS
+
+Add app.enableCors(); in main.ts file
